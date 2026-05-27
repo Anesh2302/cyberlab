@@ -1,0 +1,76 @@
+{
+  "port_cve_map": {
+    "21": [
+      {"cve": "CVE-2021-3129", "name": "FTP Anonymous Login", "severity": "High", "cvss": 7.5, "description": "FTP server allows anonymous authentication, exposing file system contents."},
+      {"cve": "CVE-2011-2523", "name": "vsftpd 2.3.4 Backdoor", "severity": "Critical", "cvss": 9.8, "description": "vsftpd 2.3.4 contains a backdoor that opens a shell on port 6200."}
+    ],
+    "22": [
+      {"cve": "CVE-2018-15473", "name": "OpenSSH Username Enumeration", "severity": "Medium", "cvss": 5.3, "description": "OpenSSH through 7.7 is prone to user enumeration vulnerability."},
+      {"cve": "CVE-2016-20012", "name": "OpenSSH Weak KEX", "severity": "Low", "cvss": 3.7, "description": "Weak key exchange algorithms enabled in OpenSSH configuration."}
+    ],
+    "23": [
+      {"cve": "CVE-2020-10188", "name": "Telnet Unencrypted Protocol", "severity": "Critical", "cvss": 9.8, "description": "Telnet transmits all data in cleartext, including credentials."}
+    ],
+    "25": [
+      {"cve": "CVE-2022-31814", "name": "SMTP Open Relay", "severity": "High", "cvss": 7.8, "description": "SMTP server configured as open relay allowing spam and phishing campaigns."}
+    ],
+    "53": [
+      {"cve": "CVE-2020-1350", "name": "DNS SIGRed", "severity": "Critical", "cvss": 10.0, "description": "Windows DNS Server Remote Code Execution Vulnerability (SIGRed)."},
+      {"cve": "CVE-2008-1447", "name": "DNS Cache Poisoning", "severity": "High", "cvss": 8.8, "description": "DNS cache poisoning via birthday attack on predictable transaction IDs."}
+    ],
+    "80": [
+      {"cve": "CVE-2021-41773", "name": "Apache Path Traversal", "severity": "Critical", "cvss": 9.8, "description": "Apache HTTP Server 2.4.49 path traversal and RCE vulnerability."},
+      {"cve": "CVE-2017-9798", "name": "Optionsbleed", "severity": "Medium", "cvss": 5.9, "description": "Apache httpd allows remote attackers to read secret data from process memory."}
+    ],
+    "443": [
+      {"cve": "CVE-2014-0160", "name": "Heartbleed", "severity": "Critical", "cvss": 9.1, "description": "OpenSSL TLS heartbeat extension buffer over-read exposing memory contents."},
+      {"cve": "CVE-2014-3566", "name": "POODLE", "severity": "Medium", "cvss": 5.4, "description": "SSLv3 padding oracle attack allowing MitM decryption of HTTPS traffic."}
+    ],
+    "445": [
+      {"cve": "CVE-2017-0144", "name": "EternalBlue / MS17-010", "severity": "Critical", "cvss": 9.8, "description": "SMBv1 remote code execution used in WannaCry and NotPetya ransomware."},
+      {"cve": "CVE-2020-0796", "name": "SMBGhost", "severity": "Critical", "cvss": 10.0, "description": "SMBv3 compression vulnerability allowing unauthenticated RCE."}
+    ],
+    "1433": [
+      {"cve": "CVE-2020-0618", "name": "MS SQL RCE", "severity": "High", "cvss": 8.8, "description": "Remote code execution in Microsoft SQL Server Reporting Services."}
+    ],
+    "3306": [
+      {"cve": "CVE-2021-27928", "name": "MySQL Remote Code Execution", "severity": "High", "cvss": 7.2, "description": "MariaDB and MySQL privilege escalation via wsrep provider option."}
+    ],
+    "3389": [
+      {"cve": "CVE-2019-0708", "name": "BlueKeep", "severity": "Critical", "cvss": 9.8, "description": "RDP pre-auth RCE vulnerability allowing wormable exploitation without credentials."},
+      {"cve": "CVE-2019-1182", "name": "DejaBlue", "severity": "Critical", "cvss": 9.8, "description": "Windows Remote Desktop Services RCE through integer overflow."}
+    ],
+    "5432": [
+      {"cve": "CVE-2019-9193", "name": "PostgreSQL Arbitrary Code Execution", "severity": "High", "cvss": 7.2, "description": "PostgreSQL COPY TO/FROM PROGRAM allows OS command execution via superuser."}
+    ],
+    "5900": [
+      {"cve": "CVE-2006-2369", "name": "VNC No Authentication", "severity": "Critical", "cvss": 9.8, "description": "VNC server configured without authentication, allowing unauthorized remote control."}
+    ],
+    "6379": [
+      {"cve": "CVE-2022-0543", "name": "Redis Sandbox Escape", "severity": "Critical", "cvss": 10.0, "description": "Lua sandbox escape in Redis via Debian package allowing RCE."}
+    ],
+    "8080": [
+      {"cve": "CVE-2021-44228", "name": "Log4Shell", "severity": "Critical", "cvss": 10.0, "description": "Apache Log4j2 JNDI injection RCE via crafted log messages (Log4Shell)."}
+    ],
+    "8443": [
+      {"cve": "CVE-2021-26084", "name": "Confluence OGNL Injection", "severity": "Critical", "cvss": 9.8, "description": "Atlassian Confluence OGNL injection allows unauthenticated RCE."}
+    ],
+    "27017": [
+      {"cve": "CVE-2019-2386", "name": "MongoDB Unauthorized Access", "severity": "High", "cvss": 7.1, "description": "MongoDB exposed without authentication allowing data exfiltration."}
+    ]
+  },
+  "service_map": {
+    "21": "FTP", "22": "SSH", "23": "Telnet", "25": "SMTP",
+    "53": "DNS", "80": "HTTP", "110": "POP3", "143": "IMAP",
+    "443": "HTTPS", "445": "SMB", "993": "IMAPS", "995": "POP3S",
+    "1433": "MSSQL", "3306": "MySQL", "3389": "RDP", "5432": "PostgreSQL",
+    "5900": "VNC", "6379": "Redis", "8080": "HTTP-Alt", "8443": "HTTPS-Alt",
+    "27017": "MongoDB", "9200": "Elasticsearch", "11211": "Memcached"
+  },
+  "os_fingerprints": {
+    "ttl_64": "Linux/Unix",
+    "ttl_128": "Windows",
+    "ttl_255": "Cisco IOS / Network Device",
+    "ttl_254": "Solaris / AIX"
+  }
+}

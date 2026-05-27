@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberLab | Bug Hunting Platform</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons (Phosphor Icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/cyberlab.css">
+    
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div id="threejs-container"></div>
+
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <span>⬡</span> CYBERLAB
+        </div>
+        
+        <ul class="nav-links">
+            <li class="active" data-target="dashboard">
+                <i class="ph ph-squares-four"></i> Dashboard
+            </li>
+            <li data-target="recon">
+                <i class="ph ph-radar"></i> Reconnaissance
+            </li>
+            <li data-target="xss">
+                <i class="ph ph-bug"></i> XSS Testing
+            </li>
+            <li data-target="fuzzer">
+                <i class="ph ph-folder-notch-open"></i> Dir Fuzzer
+            </li>
+            <li data-target="tracker">
+                <i class="ph ph-kanban"></i> Bug Tracker
+            </li>
+            <li data-target="terminal">
+                <i class="ph ph-terminal"></i> Terminal
+            </li>
+            <li data-target="audit">
+                <i class="ph ph-clipboard-text"></i> Audit Log
+            </li>
+        </ul>
+        
+        <div class="sys-status">
+            <span class="status-dot"></span> System Online
+            <div class="mt-1 text-muted" id="sidebar-uptime">UP: 00:00:00</div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <header class="header">
+            <h2 id="current-panel-title" style="margin:0; color:#fff;">Dashboard Overview</h2>
+            
+            <div class="header-right">
+                <button class="btn btn-primary" id="btn-export-report">
+                    <i class="ph ph-file-pdf"></i> Generate Report
+                </button>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <img src="https://ui-avatars.com/api/?name=Operator&background=00ff88&color=000" alt="User" style="width:32px; height:32px; border-radius:50%;">
+                    <span style="font-family:var(--font-mono); font-size:12px;">OPERATOR_01</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-area">
+            
+            <!-- Dashboard Panel -->
+            <section id="panel-dashboard" class="panel active">
+                <div class="grid-4 mb-2">
+                    <div class="card metric-card">
+                        <i class="ph ph-scan"></i>
+                        <div class="metric-value" id="dash-scans">0</div>
+                        <div class="metric-label">Total Scans</div>
+                    </div>
+                    <div class="card metric-card">
+                        <i class="ph ph-bug-droid"></i>
+                        <div class="metric-value text-danger" id="dash-vulns">0</div>
+                        <div class="metric-label">Vulnerabilities</div>
+                    </div>
+                    <div class="card metric-card">
+                        <i class="ph ph-folders"></i>
+                        <div class="metric-value" id="dash-paths">0</div>
+                        <div class="metric-label">Paths Discovered</div>
+                    </div>
+                    <div class="card metric-card">
+                        <i class="ph ph-target"></i>
+                        <div class="metric-value text-warning" id="dash-bugs">0</div>
+                        <div class="metric-label">Active Bugs Tracked</div>
+                    </div>
+                </div>
+
+                <div class="grid-2 gap-2 mb-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="ph ph-cpu"></i> System Metrics</h3>
+                        </div>
+                        <div class="grid-2 gap-2">
+                            <div>
+                                <label style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono);">CPU Usage</label>
+                                <div class="progress-container"><div class="progress-bar" id="prog-cpu" style="width:0%"></div></div>
+                                <div style="text-align:right;font-family:var(--font-mono);font-size:12px;" id="val-cpu">0%</div>
+                            </div>
+                            <div>
+                                <label style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono);">RAM Usage</label>
+                                <div class="progress-container"><div class="progress-bar" id="prog-ram" style="width:0%; background:var(--warning)"></div></div>
+                                <div style="text-align:right;font-family:var(--font-mono);font-size:12px;" id="val-ram">0%</div>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <canvas id="activityChart" height="150"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card" style="height:100%">
+                        <div class="card-header">
+                            <h3><i class="ph ph-clock-counter-clockwise"></i> Recent Scans</h3>
+                        </div>
+                        <div class="table-container">
+                            <table id="recent-scans-table">
+                                <thead>
+                                    <tr>
+                                        <th>Target</th>
+                                        <th>Risk</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="3" style="text-align:center">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recon Panel -->
+            <section id="panel-recon" class="panel">
+                <div class="grid-2 gap-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="ph ph-radar"></i> Port Scanner Simulation</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>Target IP / Domain</label>
+                            <input type="text" id="recon-target" class="form-control" placeholder="e.g., testphp.vulnweb.com" value="testphp.vulnweb.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Port Range</label>
+                            <select id="recon-ports" class="form-control">
+                                <option value="1-1000">Top 1000 Ports</option>
+                                <option value="web">Web Ports Only (80, 443, 8080...)</option>
+                                <option value="1-65535">Full Scan (All Ports)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="btn-start-scan">
+                            <i class="ph ph-play"></i> Initiate Scan
+                        </button>
+
+                        <div class="mt-2" id="recon-progress-area" style="display:none;">
+                            <div class="d-flex justify-between mb-1" style="font-family:var(--font-mono); font-size:12px;">
+                                <span class="text-accent" id="recon-status-text">Scanning...</span>
+                                <span id="recon-percent">0%</span>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar scanning" id="recon-progress-bar" style="width:0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="min-height:400px;">
+                        <div class="card-header">
+                            <h3><i class="ph ph-list-magnifying-glass"></i> Scan Results</h3>
+                            <span class="badge badge-info" id="recon-result-badge" style="display:none;">Risk: -</span>
+                        </div>
+                        <div id="recon-results-empty" style="text-align:center; padding:50px 0; color:var(--text-muted);">
+                            <i class="ph ph-shield-warning" style="font-size:48px; margin-bottom:10px; opacity:0.3"></i>
+                            <p>No active scan results.</p>
+                        </div>
+                        <div id="recon-results-content" style="display:none;">
+                            <div class="mb-2" style="font-family:var(--font-mono); font-size:12px; background:rgba(0,0,0,0.3); padding:10px; border-radius:4px;">
+                                <div><strong>Target:</strong> <span id="res-target" class="text-accent"></span></div>
+                                <div><strong>OS Guess:</strong> <span id="res-os"></span></div>
+                                <div><strong>Total Ports:</strong> <span id="res-ports-total"></span></div>
+                            </div>
+                            <div class="table-container">
+                                <table id="recon-ports-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Port</th>
+                                            <th>Service</th>
+                                            <th>State</th>
+                                            <th>Vulnerabilities</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- XSS Testing Panel -->
+            <section id="panel-xss" class="panel">
+                <div class="grid-2 gap-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="ph ph-bug"></i> XSS Reflection Tester</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>Target URL Endpoint</label>
+                            <input type="text" id="xss-target" class="form-control" placeholder="http://target/search?q=" value="http://demo.testfire.net/search.aspx?txtSearch=">
+                        </div>
+                        <div class="form-group">
+                            <label>Payload</label>
+                            <div class="d-flex gap-1 mb-1">
+                                <select id="xss-payload-select" class="form-control" style="width:40%">
+                                    <option value="">-- Quick Select --</option>
+                                    <option value="&lt;script&gt;alert(1)&lt;/script&gt;">Basic Script</option>
+                                    <option value="&lt;img src=x onerror=alert(1)&gt;">Img OnError</option>
+                                </select>
+                                <input type="text" id="xss-payload" class="form-control" placeholder="Enter payload..." value="<script>alert(1)</script>">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Simulated WAF Level</label>
+                            <select id="xss-waf" class="form-control">
+                                <option value="none">None (Vulnerable App)</option>
+                                <option value="moderate">Moderate (Basic Filters)</option>
+                                <option value="strict">Strict (WAF Enabled)</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-danger" id="btn-test-xss">
+                            <i class="ph ph-shield-chevron"></i> Inject Payload
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="ph ph-file-code"></i> Execution Results</h3>
+                        </div>
+                        <div id="xss-result-area" style="display:none;">
+                            <div class="mb-2 d-flex justify-between align-center">
+                                <h4 id="xss-status-title" class="text-danger">VULNERABLE</h4>
+                                <span id="xss-severity-badge" class="badge badge-high">High</span>
+                            </div>
+                            <div class="form-group">
+                                <label>Context Detected</label>
+                                <div id="xss-context" style="font-family:var(--font-mono); font-size:13px; color:var(--text-main);"></div>
+                            </div>
+                            <div class="form-group">
+                                <label>Simulated Response Reflection</label>
+                                <pre id="xss-reflection"></pre>
+                            </div>
+                        </div>
+                        <div id="xss-empty" style="text-align:center; padding:50px 0; color:var(--text-muted);">
+                            Run a test to see results.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Directory Fuzzer Panel -->
+            <section id="panel-fuzzer" class="panel">
+                <div class="grid-2 gap-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="ph ph-folder-notch-open"></i> Directory Brute-Force</h3>
+                        </div>
+                        <div class="form-group">
+                            <label>Base URL</label>
+                            <input type="text" id="fuzz-target" class="form-control" value="http://testphp.vulnweb.com">
+                        </div>
+                        <div class="grid-2 gap-1">
+                            <div class="form-group">
+                                <label>Wordlist</label>
+                                <select id="fuzz-wordlist" class="form-control">
+                                    <option value="common">Common (Fast)</option>
+                                    <option value="web">Web Specific</option>
+                                    <option value="backup">Backup/Config</option>
+                                    <option value="full">Full Dictionary</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Extensions</label>
+                                <input type="text" id="fuzz-exts" class="form-control" value=".php,.txt,.bak">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" id="btn-start-fuzz">
+                            <i class="ph ph-play"></i> Start Fuzzing
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="ph ph-list-bullets"></i> Discovered Paths</h3>
+                            <span id="fuzz-count" style="font-family:var(--font-mono);font-size:12px;color:var(--accent);">0 found</span>
+                        </div>
+                        <div class="table-container" style="max-height:350px; overflow-y:auto;">
+                            <table id="fuzz-table">
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Path</th>
+                                        <th>Size</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="3" style="text-align:center">Waiting to start...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bug Tracker Panel -->
+            <section id="panel-tracker" class="panel">
+                <div class="mb-2 d-flex justify-between align-center">
+                    <p class="text-muted">OpenBugBounty inspired vulnerability tracking system.</p>
+                    <button class="btn btn-primary text-dark" id="btn-new-bug" style="background:var(--accent);color:#000;">
+                        <i class="ph ph-plus"></i> Add Finding
+                    </button>
+                </div>
+                
+                <div class="kanban-board">
+                    <!-- Pending -->
+                    <div class="kanban-col" id="col-pending">
+                        <div class="kanban-header">Pending Verification</div>
+                        <div class="kanban-items"></div>
+                    </div>
+                    <!-- Found / Verified -->
+                    <div class="kanban-col" id="col-found">
+                        <div class="kanban-header">Verified Vulnerable</div>
+                        <div class="kanban-items"></div>
+                    </div>
+                    <!-- Reported -->
+                    <div class="kanban-col" id="col-reported">
+                        <div class="kanban-header">Reported / Fixed</div>
+                        <div class="kanban-items"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Terminal Panel -->
+            <section id="panel-terminal" class="panel">
+                <div class="card" style="padding:0; overflow:hidden;">
+                    <div class="terminal-window" id="terminal-window">
+                        <div class="term-line" style="color:var(--text-muted)">CyberLab Terminal Simulator v1.0</div>
+                        <div class="term-line" style="color:var(--text-muted)">Type 'help' to see available commands.</div>
+                        <div id="term-output"></div>
+                        <div class="term-input-line">
+                            <span class="term-prompt">operator@cyberlab:~$</span>
+                            <input type="text" class="term-input" id="term-input" autocomplete="off" spellcheck="false" autofocus>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Audit Log Panel -->
+            <section id="panel-audit" class="panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="ph ph-clipboard-text"></i> System Audit Log</h3>
+                        <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" id="btn-clear-audit">Clear Logs</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="audit-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Module</th>
+                                    <th>Action</th>
+                                    <th>Severity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="4" style="text-align:center">Loading logs...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script src="assets/js/threejs_viz.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/recon.js"></script>
+<script src="assets/js/xss.js"></script>
+<script src="assets/js/fuzzer.js"></script>
+<script src="assets/js/tracker.js"></script>
+<script src="assets/js/terminal.js"></script>
+<script src="assets/js/audit.js"></script>
+
+</body>
+</html>
